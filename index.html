@@ -1126,7 +1126,7 @@
     }
 
     function subscribeToPublicData() {
-      if (!db || !currentUser) return;
+      if (!db) return;
       const configRef = doc(db, "artifacts", appId, "public", "data", "siteConfig", "main");
       onSnapshot(
         configRef,
