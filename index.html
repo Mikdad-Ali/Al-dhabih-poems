@@ -1075,11 +1075,16 @@
 
     // --- Firebase Initialization (Google Sign-In Only) ---
     async function initFirebase() {
-      if (typeof __firebase_config === "undefined") {
-        return;
-      }
       try {
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const firebaseConfig = {
+          apiKey: "AIzaSyDQvToLvUFCki34qIbB218lB75CF33i4ws",
+          authDomain: "ashaar-aldhabih.firebaseapp.com",
+          projectId: "ashaar-aldhabih",
+          storageBucket: "ashaar-aldhabih.firebasestorage.app",
+          messagingSenderId: "10313856132",
+          appId: "1:10313856132:web:9183ddc7371e13356f3ed1",
+          measurementId: "G-PL0KSG0XJP"
+        };
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
