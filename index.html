@@ -1088,11 +1088,13 @@
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
-
+        
+        subscribeToPublicData();
+        
         onAuthStateChanged(auth, async (user) => {
           currentUser = user;
           if (!user) return;
-          subscribeToPublicData();
+          
           await checkOwnerStatus(user);
         });
       } catch (err) {
