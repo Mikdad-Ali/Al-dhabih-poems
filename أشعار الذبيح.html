@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أشعار الذبيح | ديوان الشعر العربي</title>
+
+  <!-- Google Fonts: Amiri & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              DEFAULT: '#0E0D0B',
+              light: '#161411',
+              card: '#1F1C17'
+            },
+            gold: {
+              DEFAULT: '#C8A45D',
+              light: '#E3C98C',
+              dim: '#4A3E27'
+            },
+            parchment: '#F4EFE6'
+          },
+          fontFamily: {
+            amiri: ['"Amiri"', 'serif'],
+            cairo: ['"Cairo"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Styles, Typography Spacing Fixes & Arabic-Inspired Animations -->
+  <style>
+    body {
+      background-color: #0E0D0B;
+      color: #F4EFE6;
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Typography Fixes for Arabic Fonts (Amiri tall strokes & diacritics) */
+    h1 {
+      line-height: 1.55 !important;
+      padding-top: 0.35em;
+      padding-bottom: 0.35em;
+      overflow: visible;
+    }
+
+    h2, h3 {
+      line-height: 1.7 !important;
+      padding-top: 0.1em;
+      padding-bottom: 0.1em;
+    }
+
+    p, .poem-text, #about-bio, #modal-poem-verses {
+      line-height: 2.1 !important;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0E0D0B; }
+    ::-webkit-scrollbar-thumb { background: #4A3E27; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C8A45D; }
+
+    /* Subtle Arabesque Background Pattern */
+    .arabesque-bg {
+      background-image: radial-gradient(rgba(200, 164, 93, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Gold Shimmer Text (with safe vertical overflow for Arabic hamza) */
+    .gold-shimmer {
+      display: inline-block;
+      background: linear-gradient(
+        110deg,
+        #C8A45D 0%,
+        #E3C98C 28%,
+        #FFF3D1 50%,
+        #E3C98C 72%,
+        #C8A45D 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 6s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position: 220% center; }
+    }
+
+    /* Slowly Rotating Mandala */
+    .animate-spin-slow {
+      animation: spinSlow 60s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Floating Geometric Stars */
+    .floating-star {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.14;
+      animation: floatStar 12s ease-in-out infinite;
+    }
+
+    @keyframes floatStar {
+      0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.12; }
+      50% { transform: translateY(-22px) rotate(18deg); opacity: 0.24; }
+    }
+
+    /* Ornate Card */
+    .ornate-card {
+      background: linear-gradient(145deg, #1F1C17 0%, #161411 100%);
+      border: 1px solid rgba(200, 164, 93, 0.22);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.75);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .ornate-card:hover {
+      border-color: rgba(200, 164, 93, 0.65);
+      box-shadow: 0 18px 40px -12px rgba(200, 164, 93, 0.18);
+      transform: translateY(-5px);
+    }
+
+    /* Staggered Poem Card Reveal Animation */
+    .poem-card-enter {
+      opacity: 0;
+      transform: translateY(20px) scale(0.97);
+      animation: poemReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes poemReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Copy Protection */
+    .no-copy,
+    #poems-grid,
+    #read-modal,
+    #about-bio {
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      -ms-user-select: text !important;
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="arabesque-bg no-copy min-h-screen flex flex-col">
+
+  <!-- Owner / Editor Active Floating Bar (Hidden for public visitors) -->
+  <div id="owner-bar" class="hidden fixed top-0 inset-x-0 z-50 bg-gold/95 text-obsidian px-4 py-2 text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-md">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-800 animate-pulse"></span>
+        <span id="owner-bar-label">وضع المالك مفعّل — صلاحية كاملة وإدارة المحررين</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-open-editors" class="hidden px-3 py-1 rounded-full bg-obsidian text-gold-light hover:bg-obsidian-card transition">
+          إدارة المحررين
+        </button>
+        <button id="btn-open-site-editor" class="px-3 py-1 rounded-full bg-obsidian text-gold hover:bg-obsidian-card transition">
+          تعديل بيانات الديوان
+        </button>
+        <button id="btn-open-add-poem" class="px-3 py-1 rounded-full bg-obsidian/90 text-parchment hover:bg-obsidian transition">
+          + قصيدة جديدة
+        </button>
+        <button id="btn-logout-owner" class="px-3 py-1 rounded-full border border-obsidian/40 hover:bg-obsidian/10 transition">
+          خروج
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Header -->
+  <header id="main-header" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-obsidian/80 backdrop-blur-md border-b border-gold/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#hero" class="flex items-center gap-3 group">
+        <svg class="w-8 h-8 text-gold transition-transform duration-500 group-hover:rotate-45" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="16" y="16" width="32" height="32" />
+          <rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)" />
+          <circle cx="32" cy="32" r="6" fill="currentColor" />
+        </svg>
+        <span id="nav-title" class="font-amiri text-2xl font-bold text-gold-light tracking-wide">أشعار الذبيح</span>
+      </a>
+
+      <nav class="hidden sm:flex items-center gap-7 text-sm font-semibold text-parchment/80">
+        <a href="#hero" class="hover:text-gold transition">الرئيسية</a>
+        <a href="#about" class="hover:text-gold transition">عن الديوان</a>
+        <a href="#poems" class="hover:text-gold transition">القصائد</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span id="role-badge" class="hidden sm:inline-flex px-3 py-1 rounded-full bg-obsidian-light border border-gold/20 text-[11px] text-parchment/70">
+          وضع الزائر (قراءة فقط)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 pt-16">
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative min-h-[82vh] flex items-center justify-center px-4 sm:px-6 overflow-hidden">
+      <!-- Rotating Arabesque Mandala SVG -->
+      <svg class="absolute w-[340px] h-[340px] sm:w-[540px] sm:h-[540px] text-gold/10 animate-spin-slow pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.6">
+        <circle cx="100" cy="100" r="95" />
+        <circle cx="100" cy="100" r="78" stroke-dasharray="4 4" />
+        <rect x="44" y="44" width="112" height="112" />
+        <rect x="44" y="44" width="112" height="112" transform="rotate(45 100 100)" />
+        <polygon points="100,15 123,77 185,100 123,123 100,185 77,123 15,100 77,77" />
+        <polygon points="100,25 119,81 175,100 119,119 100,175 81,119 25,100 81,81" transform="rotate(22.5 100 100)" />
+      </svg>
+
+      <!-- Floating Geometric Stars -->
+      <svg class="floating-star top-20 right-[12%] w-10 h-10 text-gold" viewBox="0 0 40 40" fill="currentColor">
+        <polygon points="20,0 24,16 40,20 24,24 20,40 16,24 0,20 16,16" />
+      </svg>
+      <svg class="floating-star bottom-24 left-[15%] w-8 h-8 text-gold-light" style="animation-delay: -4s;" viewBox="0 0 40 40" fill="currentColor">
+        <polygon points="20,0 24,16 40,20 24,24 20,40 16,24 0,20 16,16" />
+      </svg>
+      <svg class="floating-star top-1/3 left-[10%] w-6 h-6 text-gold" style="animation-delay: -7s;" viewBox="0 0 40 40" fill="currentColor">
+        <polygon points="20,0 24,16 40,20 24,24 20,40 16,24 0,20 16,16" />
+      </svg>
+
+      <!-- Hero Copy -->
+      <div class="relative z-10 text-center max-w-3xl mx-auto flex flex-col items-center justify-center">
+        <h1 id="hero-title" class="font-amiri text-5xl sm:text-7xl lg:text-8xl font-bold gold-shimmer mb-3 overflow-visible">
+          أشعار الذبيح
+        </h1>
+
+        <p class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-obsidian-card/90 border border-gold/25 text-gold text-xs sm:text-sm mb-6">
+          <span>✦</span>
+          <span>ديوان القصيد والأدب العربي الأصيل</span>
+          <span>✦</span>
+        </p>
+
+        <p id="hero-subtitle" class="text-base sm:text-xl text-parchment/80 max-w-2xl mx-auto mb-10 font-light">
+          مُختاراتٌ شعريةٌ تنسج من أصالة الضاد وعبق القوافي لوحةً أدبيةً خالدة، تجمع نخبةً من القصائد في الغزل والفخر والحكمة والرثاء وحب الوطن.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <a href="#poems" class="px-8 py-3.5 rounded-full bg-gold text-obsidian font-bold text-sm sm:text-base hover:bg-gold-light transition shadow-lg shadow-gold/20">
+            تصفّح القصائد
+          </a>
+          <a href="#about" class="px-8 py-3.5 rounded-full border border-gold/40 text-gold-light font-semibold text-sm sm:text-base hover:bg-gold/10 transition">
+            عن الديوان
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ornamental Divider -->
+    <div class="max-w-4xl mx-auto px-6 flex items-center gap-4 my-4 opacity-60">
+      <div class="flex-1 h-px bg-gradient-to-l from-gold/50 to-transparent"></div>
+      <span class="text-gold text-lg">❖</span>
+      <div class="flex-1 h-px bg-gradient-to-r from-gold/50 to-transparent"></div>
+    </div>
+
+    <!-- About / Bio Section -->
+    <section id="about" class="py-20 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="ornate-card rounded-3xl p-6 sm:p-10 lg:p-12 grid md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-5 flex justify-center">
+          <div class="relative p-2 rounded-2xl border border-gold/40 bg-obsidian">
+            <img
+              id="about-image"
+              src="https://placehold.co/600x720/161411/C8A45D?text=%D8%A3%D8%B4%D8%B9%D8%A7%D8%B1+%D8%A7%D9%84%D8%B0%D8%A8%D9%8A%D8%AD"
+              onerror="this.src='https://placehold.co/600x720/161411/C8A45D?text=%D8%B5%D9%88%D8%B1%D8%A9+%D8%A7%D9%84%D8%AF%D9%8A%D9%88%D8%A7%D9%86'"
+              alt="صورة الديوان"
+              class="w-full max-w-[320px] h-auto rounded-xl object-cover aspect-[5/6]"
+            />
+            <div class="absolute -bottom-3 -right-3 w-12 h-12 border-b-2 border-r-2 border-gold rounded-br-xl"></div>
+            <div class="absolute -top-3 -left-3 w-12 h-12 border-t-2 border-l-2 border-gold rounded-tl-xl"></div>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 text-center md:text-right">
+          <p class="text-gold text-xs sm:text-sm font-semibold mb-2 tracking-widest">عن الديوان والشعراء</p>
+          <h2 class="font-amiri text-3xl sm:text-5xl font-bold text-gold-light mb-6">نبذةٌ عن أشعار الذبيح</h2>
+          <p id="about-bio" class="text-parchment/85 text-base sm:text-lg font-amiri whitespace-pre-line">
+            في رحاب الكلمة الصادقة والوزن الرصين، أُنشئ ديوان «أشعار الذبيح» ليكون منصّةً أدبيةً تحتفي بجمال الشعر العربي الفصيح والنبطي على حدّ سواء.
+            نجمع هنا روائع الشعراء الذين سطروا بأحرفهم مشاعر الفخر والوفاء والحكمة والشوق، في حُلّةٍ تحفظ للقصيدة هيبتها، وللشاعر حقوقه الأدبية.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Poems Section -->
+    <section id="poems" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="text-center mb-10">
+        <p class="text-gold text-xs sm:text-sm font-semibold mb-2">مُختارات الديوان</p>
+        <h2 class="font-amiri text-4xl sm:text-5xl font-bold text-gold-light mb-3">القصائد</h2>
+        <p class="text-parchment/65 text-sm sm:text-base max-w-xl mx-auto">
+          ابحث في الأبيات أو تصفّح حسب الغرض الشعري، وانقر على أي قصيدة لقراءتها بتنسيق الشطرين أو تحميلها كصورة فاخرة.
+        </p>
+      </div>
+
+      <!-- Search Bar & Results Count -->
+      <div class="max-w-2xl mx-auto mb-7">
+        <div class="relative flex items-center">
+          <span class="absolute right-4 text-gold/70 pointer-events-none">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+            </svg>
+          </span>
+          <input
+            id="poem-search-input"
+            type="text"
+            placeholder="ابحث في القصائد بالعنوان، اسم الشاعر، أو أبيات القصيدة..."
+            class="w-full rounded-full bg-obsidian-card border border-gold/30 pr-12 pl-24 py-3.5 text-sm text-parchment placeholder-parchment/40 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 transition"
+          />
+          <button
+            id="btn-clear-search"
+            type="button"
+            title="مسح البحث"
+            class="hidden absolute left-16 w-7 h-7 rounded-full bg-gold/15 text-gold hover:bg-gold hover:text-obsidian transition flex items-center justify-center text-base leading-none"
+          >
+            ×
+          </button>
+          <span
+            id="search-results-count"
+            class="absolute left-3 px-2.5 py-1 rounded-full bg-obsidian border border-gold/25 text-[11px] text-gold-light font-semibold"
+          >
+            6 قصائد
+          </span>
+        </div>
+      </div>
+
+      <!-- Category Filters -->
+      <div id="category-filters" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
+        <!-- Buttons injected dynamically -->
+      </div>
+
+      <!-- Poems Grid -->
+      <div id="poems-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Poem cards injected dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="poems-empty-state" class="hidden text-center py-16 px-4 ornate-card rounded-3xl mt-6">
+        <p class="font-amiri text-2xl text-gold-light mb-2">لا توجد قصائد مطابقة لبحثك</p>
+        <p class="text-sm text-parchment/60 mb-5">جرّب البحث بكلمة أخرى أو اختر تصنيفاً مختلفاً من الأعلى.</p>
+        <button id="btn-reset-filters" class="px-6 py-2 rounded-full bg-gold text-obsidian font-bold text-sm hover:bg-gold-light transition">
+          عرض جميع القصائد
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gold/15 bg-obsidian-light/80 py-8 px-4 sm:px-6 mt-12">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-parchment/60">
+      <div class="flex items-center gap-2">
+        <span class="font-amiri text-lg text-gold-light font-bold">أشعار الذبيح</span>
+        <span>— جميع الحقوق محفوظة للشعراء © <span id="footer-year"></span></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btn-auth-trigger" class="px-4 py-1.5 rounded-full border border-gold/30 text-gold hover:bg-gold/10 transition text-xs font-semibold">
+          دخول المالك
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Poem Reading Modal -->
+  <div id="read-modal" class="hidden fixed inset-0 z-[55] bg-obsidian/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-3xl ornate-card rounded-3xl p-6 sm:p-10 my-8 max-h-[90vh] overflow-y-auto">
+      <button onclick="window.closeModal('read-modal')" class="absolute top-4 left-4 w-9 h-9 rounded-full border border-gold/30 text-gold hover:bg-gold hover:text-obsidian transition text-lg">×</button>
+
+      <div class="text-center mb-8">
+        <span id="modal-poem-category" class="inline-block px-3.5 py-1 rounded-full bg-gold/15 border border-gold/30 text-gold text-xs font-semibold mb-3">
+          قصيدة
+        </span>
+        <h3 id="modal-poem-title" class="font-amiri text-3xl sm:text-5xl font-bold text-gold-light mb-2">عنوان القصيدة</h3>
+        <p id="modal-poem-poet" class="text-sm text-parchment/70 font-semibold">الشاعر</p>
+      </div>
+
+      <!-- Traditional 2-Hemistich Verse Container -->
+      <div id="modal-poem-verses" class="space-y-6 font-amiri text-xl sm:text-2xl text-parchment poem-text"></div>
+
+      <div class="mt-10 pt-5 border-t border-gold/15 flex flex-wrap items-center justify-between gap-3 text-xs text-parchment/50">
+        <span id="modal-poem-meta">أشعار الذبيح</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-edit-current-poem" class="hidden owner-only px-4 py-2 rounded-full border border-gold/40 text-gold-light hover:bg-gold/10 transition font-semibold">
+            تعديل
+          </button>
+          <button id="btn-delete-current-poem" class="hidden owner-only px-4 py-2 rounded-full bg-rose-950/70 text-rose-200 hover:bg-rose-800 transition font-semibold">
+            حذف
+          </button>
+          <button id="btn-download-poem-img" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gold text-obsidian font-bold text-xs hover:bg-gold-light transition shadow-md">
+            <span>⬇</span>
+            <span>تحميل القصيدة كصورة</span>
+          </button>
+          <button onclick="window.closeModal('read-modal')" class="px-4 py-2 rounded-full border border-gold/30 text-gold hover:bg-gold/10 transition">
+            إغلاق
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner-Only Manage Editors Modal -->
+  <div id="editors-modal" class="hidden fixed inset-0 z-[60] bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md ornate-card rounded-3xl p-6 sm:p-8">
+      <button onclick="window.closeModal('editors-modal')" class="absolute top-4 left-4 w-8 h-8 rounded-full border border-gold/30 text-gold hover:bg-gold hover:text-obsidian transition">×</button>
+      <h3 class="font-amiri text-2xl sm:text-3xl font-bold text-gold-light mb-2 text-center">إدارة المحررين</h3>
+      <p class="text-xs text-parchment/70 text-center mb-5">
+        أضف البريد الإلكتروني (Google) للأشخاص المسموح لهم بتعديل القصائد وبيانات الديوان عبر الإنترنت.
+      </p>
+
+      <form id="add-editor-form" class="flex gap-2 mb-5">
+        <input id="new-editor-email" type="email" required placeholder="editor@example.com" dir="ltr" class="flex-1 rounded-xl bg-obsidian border border-gold/30 px-3.5 py-2 text-sm text-parchment focus:border-gold focus:outline-none text-left" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-gold-light transition">
+          إضافة
+        </button>
+      </form>
+
+      <div class="space-y-2 max-h-56 overflow-y-auto" id="editors-list"></div>
+      <p id="no-editors-msg" class="hidden text-center text-xs text-parchment/50 py-4">
+        لا يوجد محررون مضافون حالياً (أنت وحدك من يمكنه التعديل).
+      </p>
+    </div>
+  </div>
+
+  <!-- Auth / Login Modal (Google Sign-In ONLY — No Local Editing) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-[60] bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md ornate-card rounded-3xl p-6 sm:p-8 text-center">
+      <button onclick="window.closeModal('auth-modal')" class="absolute top-4 left-4 w-8 h-8 rounded-full border border-gold/30 text-gold hover:bg-gold hover:text-obsidian transition">×</button>
+      <h3 class="font-amiri text-3xl font-bold text-gold-light mb-2">دخول المالك والمحررين</h3>
+      <p id="auth-status-box" class="text-xs text-parchment/75 mb-6">
+        هذه اللوحة مخصصة لمالك الديوان والمحررين المعتمدين فقط عبر حساب Google لإدارة القصائد وتعديل البيانات مباشرة عبر الإنترنت.
+      </p>
+      <button id="btn-google-login" class="w-full py-3 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-gold-light transition shadow-md">
+        تسجيل الدخول بحساب Google
+      </button>
+    </div>
+  </div>
+
+  <!-- Edit Site Info Modal -->
+  <div id="site-editor-modal" class="hidden fixed inset-0 z-[60] bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-lg ornate-card rounded-3xl p-6 sm:p-8 my-8">
+      <button onclick="window.closeModal('site-editor-modal')" class="absolute top-4 left-4 w-8 h-8 rounded-full border border-gold/30 text-gold hover:bg-gold hover:text-obsidian transition">×</button>
+      <h3 class="font-amiri text-3xl font-bold text-gold-light mb-5 text-center">تعديل بيانات الديوان</h3>
+      <form id="site-editor-form" class="space-y-4">
+        <div>
+          <label class="block text-xs text-gold-light mb-1.5 font-semibold">اسم الديوان</label>
+          <input id="edit-site-title" type="text" required class="w-full rounded-xl bg-obsidian border border-gold/30 px-3.5 py-2.5 text-sm text-parchment focus:border-gold focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-gold-light mb-1.5 font-semibold">الوصف المختصر (الهيرو)</label>
+          <textarea id="edit-site-subtitle" rows="2" required class="w-full rounded-xl bg-obsidian border border-gold/30 px-3.5 py-2.5 text-sm text-parchment focus:border-gold focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs text-gold-light mb-1.5 font-semibold">رابط صورة الديوان</label>
+          <input id="edit-site-image" type="url" dir="ltr" class="w-full rounded-xl bg-obsidian border border-gold/30 px-3.5 py-2.5 text-sm text-parchment focus:border-gold focus:outline-none text-left" />
+        </div>
+        <div>
+          <label class="block text-xs text-gold-light mb-1.5 font-semibold">نبذة عن الديوان والشعراء</label>
+          <textarea id="edit-site-bio" rows="4" required class="w-full rounded-xl bg-obsidian border border-gold/30 px-3.5 py-2.5 text-sm text-parchment focus:border-gold focus:outline-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-gold-light transition">
+          حفظ التعديلات
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Poem Modal -->
+  <div id="poem-editor-modal" class="hidden fixed inset-0 z-[60] bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-xl ornate-card rounded-3xl p-6 sm:p-8 my-8">
+      <button onclick="window.closeModal('poem-editor-modal')" class="absolute top-4 left-4 w-8 h-8 rounded-full border border-gold/30 text-gold hover:bg-gold hover:text-obsidian transition">×</button>
+      <h3 id="poem-editor-heading" class="font-amiri text-3xl font-bold text-gold-light mb-5 text-center">إضافة قصيدة جديدة</h3>
+      <form id="poem-editor-form" class="space-y-4">
+        <input id="edit-poem-id" type="hidden" />
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-gold-light mb-1.5 font-semibold">عنوان القصيدة</label>
+            <input id="edit-poem-title" type="text" required class="w-full rounded-xl bg-obsidian border border-gold/30 px-3.5 py-2.5 text-sm text-parchment focus:border-gold focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-gold-light mb-1.5 font-semibold">اسم الشاعر</label>
+            <input id="edit-poem-poet" type="text" required class="w-full rounded-xl bg-obsidian border border-gold/30 px-3.5 py-2.5 text-sm text-parchment focus:border-gold focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-gold-light mb-1.5 font-semibold">التصنيف (الغرض الشعري)</label>
+          <select id="edit-poem-category" class="w-full rounded-xl bg-obsidian border border-gold/30 px-3.5 py-2.5 text-sm text-parchment focus:border-gold focus:outline-none">
+            <option value="غزل">غزل</option>
+            <option value="فخر">فخر</option>
+            <option value="حكمة">حكمة</option>
+            <option value="رثاء">رثاء</option>
+            <option value="وطن">وطن</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-gold-light mb-1.5 font-semibold">
+            الأبيات (افصل بين الشطرين بالرمز | وكل بيت في سطر)
+          </label>
+          <textarea id="edit-poem-verses" rows="6" required placeholder="الشطر الأول | الشطر الثاني" class="w-full rounded-xl bg-obsidian border border-gold/30 px-3.5 py-2.5 text-sm text-parchment font-amiri focus:border-gold focus:outline-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-gold-light transition">
+          حفظ القصيدة
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- Application Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot, addDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- Default Data ---
+    const CATEGORIES = ["الكل", "غزل", "فخر", "حكمة", "رثاء", "وطن"];
+
+    const DEFAULT_SITE_DATA = {
+      title: "أشعار الذبيح",
+      subtitle: "مُختاراتٌ شعريةٌ تنسج من أصالة الضاد وعبق القوافي لوحةً أدبيةً خالدة، تجمع نخبةً من القصائد في الغزل والفخر والحكمة والرثاء وحب الوطن.",
+      aboutImage: "https://placehold.co/600x720/161411/C8A45D?text=%D8%A3%D8%B4%D8%B9%D8%A7%D8%B1+%D8%A7%D9%84%D8%B0%D8%A8%D9%8A%D8%AD",
+      aboutBio: "في رحاب الكلمة الصادقة والوزن الرصين، أُنشئ ديوان «أشعار الذبيح» ليكون منصّةً أدبيةً تحتفي بجمال الشعر العربي الفصيح والنبطي على حدّ سواء.\nنجمع هنا روائع الشعراء الذين سطروا بأحرفهم مشاعر الفخر والوفاء والحكمة والشوق، في حُلّةٍ تحفظ للقصيدة هيبتها، وللشاعر حقوقه الأدبية."
+    };
+
+    const DEFAULT_POEMS = [
+      {
+        id: "poem-1",
+        title: "نورٌ على هامِ السّحاب",
+        poet: "سعد الذبيح",
+        category: "فخر",
+        verses: "إنا إذا اشتدّت الخطوبُ وأظلمت | كنّا لها سيفاً يضيءُ ويُشهَرُ\nنمشي على دربِ الكرامِ بعزّةٍ | والمجدُ من أثرِ الخطى يتعطّرُ\nلا نرتضي دونَ الثريا منزلاً | فالصقرُ في عليا السماءِ يُكَبَّرُ\nتاريخُنا نطقَ الفخارُ بذكرِه | والحقُّ في كفِّ الشريفِ مُسَطَّرُ"
+      },
+      {
+        id: "poem-2",
+        title: "طيفُ المودّة",
+        poet: "نايف المري",
+        category: "غزل",
+        verses: "يا نسمةَ الفجرِ التي حملتْ شذى | عطرِ الأحبّةِ والقلوبُ شجِيّةُ\nمرّتْ بنا الأطيافُ تحكي قصّةً | من صادقِ الأشواقِ وهي نديّةُ\nما زالَ وجهُكِ في الفؤادِ منارةً | تسمو بها روحي وأنتِ القِبلَةُ\nإن غبتِ يوماً عن عيوني لحظةً | فالشوقُ يبقى في الحشى أغنِيّةُ"
+      },
+      {
+        id: "poem-3",
+        title: "ميزانُ الحكمة",
+        poet: "عبدالله القحطاني",
+        category: "حكمة",
+        verses: "دعْ عنكَ قولَ العاذلينَ فإنّما | تبقى الفعالُ وتنقضي الأقوالُ\nلا يُرفعُ المرءُ الكريمُ بما ادّعى | بلْ بالوقارِ تُقَدَّرُ الأفعالُ\nاصبرْ على مُرِّ الزمانِ وحُكمِهِ | إنَّ الشدائدَ للرجالِ صِقالُ\nوالعمرُ يمضي كالنسيمِ مُسافراً | فاغنمْ بهِ ما يرتضيهِ الكمالُ"
+      },
+      {
+        id: "poem-4",
+        title: "موطنُ المجد",
+        poet: "فيصل العتيبي",
+        category: "وطن",
+        verses: "يا موطناً في القلبِ شُيّدَ صرحُهُ | لكَ في الضلوعِ محبّةٌ وولاءُ\nأنتَ الضياءُ إذا ادلهمّتْ ليلةٌ | وأنتَ في عينِ الغريبِ رجاءُ\nتربو على أرضِ الكرامةِ أمّةٌ | تسمو بها في الخافقينِ سماءُ\nنفديكَ بالأرواحِ دونَ تردّدٍ | وتطيبُ في ظلِّ الفدا الأرزاءُ"
+      },
+      {
+        id: "poem-5",
+        title: "رحيلُ النجم",
+        poet: "خالد الدوسري",
+        category: "رثاء",
+        verses: "رحلتَ ولكنْ ما رحلتَ من الحشى | فذكراكَ في كلِّ المجالسِ تُنْشَدُ\nتركْتَ لنا طيباً يفوحُ شذاهُ في | قلوبٍ على عهدِ الوفاءِ تُجَدَّدُ\nنمْ في جوارِ اللهِ تنعمُ بالرضا | فمثلكَ في دارِ الخلودِ مُخَلَّدُ\nعليكَ سلامُ اللهِ ما هبّتِ الصَّبا | وما لاحَ نجمٌ في السماءِ يُوَحَّدُ"
+      },
+      {
+        id: "poem-6",
+        title: "سرُّ القوافي",
+        poet: "راشد الذبيح",
+        category: "حكمة",
+        verses: "إذا نطقَ الشاعرُ بالصدقِ وانبرى | أضاءَ من المعنى سبيلٌ وأزهرَا\nفما الشعرُ إلّا نبضةُ الروحِ إن سرتْ | على وترِ الإحساسِ فاضتْ لتُبصرا\nتُداوي جراحَ الصمتِ في كلِّ خافقٍ | وتبني من الحرفِ الأصيلِ منابِرا\nفكنْ حارساً للكلمةِ الحُرّةِ التي | تظلُّ على مرِّ العصورِ تُذَكَّرَا"
+      }
+    ];
+
+    // --- State ---
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let ownerUid = null;
+    let ownerEmail = "";
+    let editors = [];
+    let isPrimaryOwner = false;
+    let isOwner = false;
+    let currentReadPoem = null;
+    let siteData = { ...DEFAULT_SITE_DATA };
+    let poems = [...DEFAULT_POEMS];
+    let activeCategory = "الكل";
+    let searchQuery = "";
+    const appId = typeof __app_id !== "undefined" ? __app_id : "ashar-al-dhabih";
+
+    // --- Utility Functions ---
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-obsidian-card border-gold/50 text-gold-light",
+        success: "bg-emerald-950/95 border-emerald-500/60 text-emerald-100",
+        error: "bg-rose-950/95 border-rose-500/60 text-rose-100"
+      };
+      toast.className = `px-5 py-2.5 rounded-full border text-xs sm:text-sm font-semibold shadow-xl backdrop-blur-md transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("opacity-0", "translate-y-2");
+      });
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // --- Copy Protection Listeners ---
+    function isEditableTarget(el) {
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+    }
+
+    document.addEventListener("copy", (e) => {
+      if (!isEditableTarget(e.target)) {
+        e.preventDefault();
+        showToast("النسخ غير مسموح لحفظ حقوق الشاعر", "error");
+      }
+    });
+
+    document.addEventListener("cut", (e) => {
+      if (!isEditableTarget(e.target)) {
+        e.preventDefault();
+        showToast("القص غير مسموح لحفظ حقوق الشاعر", "error");
+      }
+    });
+
+    document.addEventListener("contextmenu", (e) => {
+      if (!isEditableTarget(e.target)) {
+        e.preventDefault();
+        showToast("النسخ غير مسموح لحفظ حقوق الشاعر", "info");
+      }
+    });
+
+    // --- Rendering Functions ---
+    function renderSiteInfo() {
+      document.getElementById("nav-title").textContent = siteData.title;
+      document.getElementById("hero-title").textContent = siteData.title;
+      document.getElementById("hero-subtitle").textContent = siteData.subtitle;
+      document.getElementById("about-image").src = siteData.aboutImage;
+      document.getElementById("about-bio").textContent = siteData.aboutBio;
+      document.title = `${siteData.title} | ديوان الشعر العربي`;
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("category-filters");
+      container.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        const active = cat === activeCategory;
+        btn.className = active
+          ? "px-5 py-2 rounded-full bg-gold text-obsidian font-bold text-xs sm:text-sm shadow-md shadow-gold/20 transition"
+          : "px-5 py-2 rounded-full bg-obsidian-card border border-gold/25 text-parchment/80 hover:border-gold hover:text-gold-light text-xs sm:text-sm transition";
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderCategories();
+          renderPoems();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function getFilteredPoems() {
+      const q = searchQuery.trim().toLowerCase();
+      return poems.filter((p) => {
+        const matchesCat = activeCategory === "الكل" || p.category === activeCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        return (
+          (p.title || "").toLowerCase().includes(q) ||
+          (p.poet || "").toLowerCase().includes(q) ||
+          (p.verses || "").toLowerCase().includes(q) ||
+          (p.category || "").toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderPoems() {
+      const grid = document.getElementById("poems-grid");
+      const emptyState = document.getElementById("poems-empty-state");
+      const countBadge = document.getElementById("search-results-count");
+      const filtered = getFilteredPoems();
+
+      countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? "قصيدة" : filtered.length === 2 ? "قصيدتان" : "قصائد"}`;
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      filtered.forEach((poem, idx) => {
+        const firstLine = (poem.verses || "").split("\n")[0] || "";
+        const parts = firstLine.split("|").map((s) => s.trim());
+
+        const card = document.createElement("article");
+        card.className = "ornate-card poem-card-enter rounded-2xl p-6 cursor-pointer flex flex-col justify-between";
+        card.style.animationDelay = `${Math.min(idx * 65, 450)}ms`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full bg-gold/15 border border-gold/25 text-gold text-[11px] font-semibold">
+                ${escapeHtml(poem.category || "قصيدة")}
+              </span>
+              <span class="text-xs text-parchment/50">${escapeHtml(poem.poet || siteData.title)}</span>
+            </div>
+
+            <h3 class="font-amiri text-2xl font-bold text-gold-light mb-4">
+              ${escapeHtml(poem.title)}
+            </h3>
+
+            <div class="font-amiri text-base text-parchment/80 poem-text space-y-2 border-r-2 border-gold/30 pr-3">
+              <p>${escapeHtml(parts[0] || "")}</p>
+              ${parts[1] ? `<p class="text-gold-light/85">${escapeHtml(parts[1])}</p>` : ""}
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-gold/10 flex items-center justify-between text-xs">
+            <span class="text-gold font-semibold">قراءة القصيدة ←</span>
+            ${isOwner ? `<span class="text-emerald-400/90">قابلة للتعديل</span>` : `<span class="text-parchment/40">متاحة للتحميل كصورة</span>`}
+          </div>
+        `;
+
+        card.addEventListener("click", () => openReadModal(poem));
+        grid.appendChild(card);
+      });
+    }
+
+    function updateOwnerUI() {
+      const ownerBar = document.getElementById("owner-bar");
+      const ownerBarLabel = document.getElementById("owner-bar-label");
+      const btnOpenEditors = document.getElementById("btn-open-editors");
+      const ownerOnlyEls = document.querySelectorAll(".owner-only");
+      const roleBadge = document.getElementById("role-badge");
+      const authTrigger = document.getElementById("btn-auth-trigger");
+      const header = document.getElementById("main-header");
+
+      if (isOwner) {
+        ownerBar.classList.remove("hidden");
+        header.style.top = "44px";
+        ownerOnlyEls.forEach((el) => el.classList.remove("hidden"));
+        if (isPrimaryOwner) {
+          ownerBarLabel.textContent = "وضع المالك مفعّل — صلاحية كاملة وإدارة المحررين";
+          btnOpenEditors.classList.remove("hidden");
+          roleBadge.textContent = "المالك (صلاحية كاملة)";
+        } else {
+          ownerBarLabel.textContent = "وضع المحرر مفعّل — يمكنك تعديل المحتوى وإدارة القصائد";
+          btnOpenEditors.classList.add("hidden");
+          roleBadge.textContent = "محرر معتمد";
+        }
+        roleBadge.className = "hidden sm:inline-flex px-3 py-1 rounded-full bg-gold/20 border border-gold/50 text-[11px] text-gold-light";
+        authTrigger.textContent = "تسجيل خروج";
+      } else {
+        ownerBar.classList.add("hidden");
+        header.style.top = "0px";
+        btnOpenEditors.classList.add("hidden");
+        ownerOnlyEls.forEach((el) => el.classList.add("hidden"));
+        roleBadge.textContent = "وضع الزائر (قراءة فقط)";
+        roleBadge.className = "hidden sm:inline-flex px-3 py-1 rounded-full bg-obsidian-light border border-gold/20 text-[11px] text-parchment/70";
+        authTrigger.textContent = "دخول المالك";
+      }
+      renderPoems();
+      renderEditorsList();
+    }
+
+    // --- Modals ---
+    window.closeModal = (id) => {
+      document.getElementById(id).classList.add("hidden");
+    };
+
+    function openReadModal(poem) {
+      currentReadPoem = poem;
+      document.getElementById("modal-poem-title").textContent = poem.title;
+      document.getElementById("modal-poem-poet").textContent = `الشاعر: ${poem.poet || siteData.title}`;
+      document.getElementById("modal-poem-category").textContent = poem.category || "قصيدة";
+      document.getElementById("modal-poem-meta").textContent = siteData.title;
+
+      const versesContainer = document.getElementById("modal-poem-verses");
+      versesContainer.innerHTML = "";
+
+      const lines = (poem.verses || "").split("\n").filter((l) => l.trim());
+      lines.forEach((line) => {
+        const parts = line.split("|").map((s) => s.trim());
+        const row = document.createElement("div");
+        if (parts.length >= 2) {
+          row.className = "grid sm:grid-cols-2 gap-3 sm:gap-8 text-center sm:text-justify py-2 border-b border-gold/5 last:border-0";
+          row.innerHTML = `
+            <span class="text-parchment text-right sm:text-left">${escapeHtml(parts[0])}</span>
+            <span class="text-gold-light text-left sm:text-right">${escapeHtml(parts[1])}</span>
+          `;
+        } else {
+          row.className = "text-center text-parchment py-2";
+          row.textContent = line.trim();
+        }
+        versesContainer.appendChild(row);
+      });
+
+      document.getElementById("read-modal").classList.remove("hidden");
+    }
+
+    function openSiteEditor() {
+      if (!isOwner) return;
+      document.getElementById("edit-site-title").value = siteData.title;
+      document.getElementById("edit-site-subtitle").value = siteData.subtitle;
+      document.getElementById("edit-site-image").value = siteData.aboutImage;
+      document.getElementById("edit-site-bio").value = siteData.aboutBio;
+      document.getElementById("site-editor-modal").classList.remove("hidden");
+    }
+
+    function openPoemEditor(poem = null) {
+      if (!isOwner) return;
+      const heading = document.getElementById("poem-editor-heading");
+      if (poem) {
+        heading.textContent = "تعديل القصيدة";
+        document.getElementById("edit-poem-id").value = poem.id;
+        document.getElementById("edit-poem-title").value = poem.title;
+        document.getElementById("edit-poem-poet").value = poem.poet || "";
+        document.getElementById("edit-poem-category").value = poem.category || "غزل";
+        document.getElementById("edit-poem-verses").value = poem.verses || "";
+      } else {
+        heading.textContent = "إضافة قصيدة جديدة";
+        document.getElementById("edit-poem-id").value = "";
+        document.getElementById("edit-poem-title").value = "";
+        document.getElementById("edit-poem-poet").value = "";
+        document.getElementById("edit-poem-category").value = "فخر";
+        document.getElementById("edit-poem-verses").value = "";
+      }
+      document.getElementById("poem-editor-modal").classList.remove("hidden");
+    }
+
+    // --- Download Poem as Styled PNG Image ---
+    async function downloadPoemAsImage(poem) {
+      if (!poem) return;
+      showToast("جاري تجهيز صورة القصيدة...", "info");
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const scale = 2;
+        const width = 1080;
+        const paddingX = 90;
+        const lineHeight = 72;
+        const lines = (poem.verses || "").split("\n").filter((l) => l.trim());
+        const contentHeight = Math.max(lines.length * lineHeight, 180);
+        const height = 470 + contentHeight;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        // Obsidian Background with Radial Glow
+        const bgGrad = ctx.createRadialGradient(width / 2, height / 2, 120, width / 2, height / 2, Math.max(width, height) * 0.72);
+        bgGrad.addColorStop(0, "#1F1C17");
+        bgGrad.addColorStop(1, "#0E0D0B");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Double Gold Border Frame
+        ctx.strokeStyle = "rgba(200, 164, 93, 0.8)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(36, 36, width - 72, height - 72);
+
+        ctx.strokeStyle = "rgba(200, 164, 93, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(50, 50, width - 100, height - 100);
+
+        // Corner Diamonds
+        const corners = [
+          [50, 50],
+          [width - 50, 50],
+          [50, height - 50],
+          [width - 50, height - 50]
+        ];
+        ctx.fillStyle = "#C8A45D";
+        corners.forEach(([cx, cy]) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-7, -7, 14, 14);
+          ctx.restore();
+        });
+
+        // Header Category, Title & Poet
+        ctx.direction = "rtl";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(200, 164, 93, 0.9)";
+        ctx.font = '600 22px "Cairo", sans-serif';
+        ctx.fillText(poem.category || "قصيدة", width / 2, 114);
+
+        ctx.fillStyle = "#E3C98C";
+        ctx.font = 'bold 54px "Amiri", serif';
+        ctx.fillText(poem.title || "قصيدة", width / 2, 186);
+
+        ctx.fillStyle = "rgba(244, 239, 230, 0.72)";
+        ctx.font = '600 22px "Cairo", sans-serif';
+        ctx.fillText(`الشاعر: ${poem.poet || siteData.title}`, width / 2, 232);
+
+        // Top Gold Divider
+        ctx.strokeStyle = "rgba(200, 164, 93, 0.5)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(width / 2 - 140, 260);
+        ctx.lineTo(width / 2 + 140, 260);
+        ctx.stroke();
+
+        // Verses (2-Hemistich Layout)
+        ctx.font = '32px "Amiri", serif';
+        let y = 330;
+        lines.forEach((line) => {
+          const parts = line.split("|").map((s) => s.trim());
+          if (parts.length >= 2) {
+            ctx.fillStyle = "#F4EFE6";
+            ctx.textAlign = "right";
+            ctx.fillText(parts[0], width / 2 - 28, y);
+
+            ctx.fillStyle = "#E3C98C";
+            ctx.textAlign = "left";
+            ctx.fillText(parts[1], width / 2 + 28, y);
+          } else {
+            ctx.fillStyle = "#F4EFE6";
+            ctx.textAlign = "center";
+            ctx.fillText(line.trim(), width / 2, y);
+          }
+          y += lineHeight;
+        });
+
+        // Footer Divider & Branding
+        const footerY = height - 102;
+        ctx.strokeStyle = "rgba(200, 164, 93, 0.4)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(paddingX, footerY - 32);
+        ctx.lineTo(width - paddingX, footerY - 32);
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#C8A45D";
+        ctx.font = 'bold 28px "Amiri", serif';
+        ctx.fillText(siteData.title || "أشعار الذبيح", width / 2, footerY + 12);
+
+        const safeTitle = (poem.title || "poem").trim().replace(/\s+/g, "-");
+        const link = document.createElement("a");
+        link.download = `قصيدة-${safeTitle}.png`;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        showToast("تم تحميل صورة القصيدة بنجاح!", "success");
+      } catch (err) {
+        console.error("Canvas export error:", err);
+        showToast("حدث خطأ أثناء إنشاء صورة القصيدة", "error");
+      }
+    }
+
+    // --- Editors Management (Online Only) ---
+    function renderEditorsList() {
+      const list = document.getElementById("editors-list");
+      const emptyMsg = document.getElementById("no-editors-msg");
+      if (!list || !emptyMsg) return;
+
+      list.innerHTML = "";
+      if (!editors || editors.length === 0) {
+        emptyMsg.classList.remove("hidden");
+        return;
+      }
+      emptyMsg.classList.add("hidden");
+
+      editors.forEach((email) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-gold/20 text-xs";
+        row.innerHTML = `
+          <span class="text-parchment truncate" dir="ltr">${escapeHtml(email)}</span>
+          <button data-remove-editor="${escapeHtml(email)}" class="px-2.5 py-1 rounded-lg bg-rose-950/70 text-rose-200 hover:bg-rose-800 transition">حذف</button>
+        `;
+        row.querySelector("[data-remove-editor]").addEventListener("click", () => removeEditorEmail(email));
+        list.appendChild(row);
+      });
+    }
+
+    async function addEditorEmail(email) {
+      if (!isPrimaryOwner || !db || !currentUser) {
+        showToast("يجب تسجيل دخول المالك عبر الإنترنت لإدارة المحررين", "error");
+        return;
+      }
+      const clean = email.trim().toLowerCase();
+      if (!clean) return;
+      if (editors.includes(clean)) {
+        showToast("هذا البريد مضاف مسبقاً", "info");
+        return;
+      }
+      const nextEditors = [...editors, clean];
+      try {
+        const configRef = doc(db, "artifacts", appId, "public", "data", "siteConfig", "main");
+        await setDoc(configRef, { editors: nextEditors }, { merge: true });
+        editors = nextEditors;
+        renderEditorsList();
+        showToast("تمت إضافة المحرر بنجاح", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("تعذّر حفظ المحرر سحابياً", "error");
+      }
+    }
+
+    async function removeEditorEmail(email) {
+      if (!isPrimaryOwner || !db || !currentUser) return;
+      const nextEditors = editors.filter((e) => e !== email);
+      try {
+        const configRef = doc(db, "artifacts", appId, "public", "data", "siteConfig", "main");
+        await setDoc(configRef, { editors: nextEditors }, { merge: true });
+        editors = nextEditors;
+        renderEditorsList();
+        showToast("تمت إزالة المحرر", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("تعذّر حذف المحرر سحابياً", "error");
+      }
+    }
+
+    // --- Firebase Initialization (Google Sign-In Only) ---
+    async function initFirebase() {
+      if (typeof __firebase_config === "undefined") {
+        return;
+      }
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          currentUser = user;
+          if (!user) return;
+          subscribeToPublicData();
+          await checkOwnerStatus(user);
+        });
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+      }
+    }
+
+    async function checkOwnerStatus(user) {
+      if (!db || !user) return;
+      try {
+        const configRef = doc(db, "artifacts", appId, "public", "data", "siteConfig", "main");
+        const snap = await getDoc(configRef);
+        const userEmail = (user.email || "").toLowerCase();
+        if (snap.exists() && snap.data().ownerUid) {
+          const data = snap.data();
+          ownerUid = data.ownerUid;
+          ownerEmail = data.ownerEmail || "";
+          editors = Array.isArray(data.editors) ? data.editors.map((e) => String(e).toLowerCase()) : [];
+          isPrimaryOwner = !user.isAnonymous && user.uid === ownerUid;
+          isOwner = isPrimaryOwner || (!user.isAnonymous && userEmail && editors.includes(userEmail));
+        } else {
+          isPrimaryOwner = false;
+          isOwner = false;
+        }
+        updateOwnerUI();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function subscribeToPublicData() {
+      if (!db || !currentUser) return;
+      const configRef = doc(db, "artifacts", appId, "public", "data", "siteConfig", "main");
+      onSnapshot(
+        configRef,
+        (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            ownerUid = d.ownerUid || ownerUid;
+            ownerEmail = d.ownerEmail || ownerEmail;
+            editors = Array.isArray(d.editors) ? d.editors.map((e) => String(e).toLowerCase()) : [];
+            siteData = {
+              title: d.title || DEFAULT_SITE_DATA.title,
+              subtitle: d.subtitle || DEFAULT_SITE_DATA.subtitle,
+              aboutImage: d.aboutImage || DEFAULT_SITE_DATA.aboutImage,
+              aboutBio: d.aboutBio || DEFAULT_SITE_DATA.aboutBio
+            };
+            renderSiteInfo();
+            updateOwnerUI();
+          }
+        },
+        (err) => console.error("Site config snapshot error:", err)
+      );
+
+      const poemsCol = collection(db, "artifacts", appId, "public", "data", "poems");
+      onSnapshot(
+        poemsCol,
+        (snap) => {
+          if (!snap.empty) {
+            poems = snap.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
+            renderPoems();
+          }
+        },
+        (err) => console.error("Poems snapshot error:", err)
+      );
+    }
+
+    async function handleGoogleLogin() {
+      if (!auth || !db) {
+        showToast("خدمة تسجيل الدخول السحابية غير متوفرة حالياً", "error");
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        const userEmail = (user.email || "").toLowerCase();
+        const configRef = doc(db, "artifacts", appId, "public", "data", "siteConfig", "main");
+        const snap = await getDoc(configRef);
+
+        if (!snap.exists() || !snap.data().ownerUid) {
+          await setDoc(configRef, { ...siteData, ownerUid: user.uid, ownerEmail: user.email || "", editors: [] }, { merge: true });
+          ownerUid = user.uid;
+          isPrimaryOwner = true;
+          isOwner = true;
+          showToast("تم تعيينك كمالك وحيد للديوان!", "success");
+        } else {
+          const data = snap.data();
+          const savedEditors = Array.isArray(data.editors) ? data.editors.map((e) => String(e).toLowerCase()) : [];
+          editors = savedEditors;
+          if (data.ownerUid === user.uid) {
+            isPrimaryOwner = true;
+            isOwner = true;
+            showToast("تم تسجيل دخول المالك بنجاح", "success");
+          } else if (userEmail && savedEditors.includes(userEmail)) {
+            isPrimaryOwner = false;
+            isOwner = true;
+            showToast("تم تسجيل دخول المحرر المعتمد", "success");
+          } else {
+            await signOut(auth);
+            showToast("هذا الحساب لا يملك صلاحية التعديل", "error");
+            return;
+          }
+        }
+        updateOwnerUI();
+        window.closeModal("auth-modal");
+      } catch (err) {
+        console.error(err);
+        showToast("تعذّر تسجيل الدخول", "error");
+      }
+    }
+
+    async function handleLogout() {
+      if (auth) {
+        try { await signOut(auth); } catch (err) { console.error(err); }
+      }
+      isPrimaryOwner = false;
+      isOwner = false;
+      updateOwnerUI();
+      showToast("تم تسجيل الخروج بنجاح");
+    }
+
+    // --- Event Listeners ---
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+
+    // Search Input
+    const searchInput = document.getElementById("poem-search-input");
+    const clearSearchBtn = document.getElementById("btn-clear-search");
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      clearSearchBtn.classList.toggle("hidden", !searchQuery.trim());
+      renderPoems();
+    });
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      clearSearchBtn.classList.add("hidden");
+      searchInput.focus();
+      renderPoems();
+    });
+    document.getElementById("btn-reset-filters").addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      activeCategory = "الكل";
+      clearSearchBtn.classList.add("hidden");
+      renderCategories();
+      renderPoems();
+    });
+
+    // Auth & Owner Bar
+    document.getElementById("btn-auth-trigger").addEventListener("click", () => {
+      if (isOwner) handleLogout();
+      else document.getElementById("auth-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-google-login").addEventListener("click", handleGoogleLogin);
+    document.getElementById("btn-logout-owner").addEventListener("click", handleLogout);
+    document.getElementById("btn-open-editors").addEventListener("click", () => {
+      if (!isPrimaryOwner) return showToast("إدارة المحررين للمالك فقط", "error");
+      renderEditorsList();
+      document.getElementById("editors-modal").classList.remove("hidden");
+    });
+    document.getElementById("add-editor-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("new-editor-email");
+      await addEditorEmail(input.value);
+      input.value = "";
+    });
+    document.getElementById("btn-open-site-editor").addEventListener("click", openSiteEditor);
+    document.getElementById("btn-open-add-poem").addEventListener("click", () => openPoemEditor(null));
+
+    // Read Modal Actions
+    document.getElementById("btn-download-poem-img").addEventListener("click", () => {
+      downloadPoemAsImage(currentReadPoem);
+    });
+    document.getElementById("btn-edit-current-poem").addEventListener("click", () => {
+      if (!currentReadPoem) return;
+      window.closeModal("read-modal");
+      openPoemEditor(currentReadPoem);
+    });
+    document.getElementById("btn-delete-current-poem").addEventListener("click", async () => {
+      if (!isOwner || !currentReadPoem || !db || !currentUser) return;
+      const id = currentReadPoem.id;
+      try {
+        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "poems", id));
+        poems = poems.filter((p) => p.id !== id);
+        window.closeModal("read-modal");
+        renderPoems();
+        showToast("تم حذف القصيدة", "info");
+      } catch (err) {
+        console.error(err);
+        showToast("تعذّر حذف القصيدة سحابياً", "error");
+      }
+    });
+
+    // Save Site Info Form (Online Only)
+    document.getElementById("site-editor-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isOwner || !db || !currentUser) {
+        showToast("يجب تسجيل الدخول عبر الإنترنت لحفظ التعديلات", "error");
+        return;
+      }
+      const updated = {
+        title: document.getElementById("edit-site-title").value.trim(),
+        subtitle: document.getElementById("edit-site-subtitle").value.trim(),
+        aboutImage: document.getElementById("edit-site-image").value.trim() || DEFAULT_SITE_DATA.aboutImage,
+        aboutBio: document.getElementById("edit-site-bio").value.trim()
+      };
+      try {
+        await setDoc(doc(db, "artifacts", appId, "public", "data", "siteConfig", "main"), updated, { merge: true });
+        siteData = updated;
+        renderSiteInfo();
+        window.closeModal("site-editor-modal");
+        showToast("تم تحديث بيانات الديوان بنجاح", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("تعذّر الحفظ السحابي", "error");
+      }
+    });
+
+    // Save Poem Form (Online Only)
+    document.getElementById("poem-editor-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isOwner || !db || !currentUser) {
+        showToast("يجب تسجيل الدخول عبر الإنترنت لحفظ القصيدة", "error");
+        return;
+      }
+      const existingId = document.getElementById("edit-poem-id").value;
+      const payload = {
+        title: document.getElementById("edit-poem-title").value.trim(),
+        poet: document.getElementById("edit-poem-poet").value.trim() || siteData.title,
+        category: document.getElementById("edit-poem-category").value,
+        verses: document.getElementById("edit-poem-verses").value.trim()
+      };
+
+      try {
+        if (existingId) {
+          await updateDoc(doc(db, "artifacts", appId, "public", "data", "poems", existingId), payload);
+          poems = poems.map((p) => (p.id === existingId ? { ...p, ...payload } : p));
+          showToast("تم تعديل القصيدة بنجاح", "success");
+        } else {
+          const ref = await addDoc(collection(db, "artifacts", appId, "public", "data", "poems"), payload);
+          poems = [{ id: ref.id, ...payload }, ...poems];
+          showToast("تمت إضافة القصيدة بنجاح", "success");
+        }
+        window.closeModal("poem-editor-modal");
+        renderPoems();
+      } catch (err) {
+        console.error(err);
+        showToast("تعذّر حفظ القصيدة سحابياً", "error");
+      }
+    });
+
+    // Initial Render
+    renderSiteInfo();
+    renderCategories();
+    renderPoems();
+    initFirebase();
+  </script>
+</body>
+</html>
