@@ -686,7 +686,7 @@
       document.getElementById("nav-title").textContent = siteData.title;
       document.getElementById("hero-title").textContent = siteData.title;
       document.getElementById("hero-subtitle").textContent = siteData.subtitle;
-      document.getElementById("about-image").src = "https://mikdad-ali.github.io/Al-dhabih-poems/poet.jpeg";
+      document.getElementById("about-image").src = siteData.aboutImage || DEFAULT_SITE_DATA.aboutImage;
       document.getElementById("about-bio").textContent = siteData.aboutBio;
       document.title = `${siteData.title} | ديوان الشعر العربي`;
     }
@@ -830,21 +830,49 @@
       const versesContainer = document.getElementById("modal-poem-verses");
       versesContainer.innerHTML = "";
 
-      const lines = (poem.verses || "").split("\n").filter((l) => l.trim());
-      lines.forEach((line) => {
-        const parts = line.split("|").map((s) => s.trim());
-        const row = document.createElement("div");
-        if (parts.length >= 2) {
-          row.className = "grid sm:grid-cols-2 gap-3 sm:gap-8 text-center sm:text-justify py-2 border-b border-gold/5 last:border-0";
-          row.innerHTML = `
-            <span class="text-parchment text-right sm:text-left">${escapeHtml(parts[0])}</span>
-            <span class="text-gold-light text-left sm:text-right">${escapeHtml(parts[1])}</span>
-          `;
+      const cleanLines = (poem.verses || "").split("\n").map((l) => l.trim()).filter(Boolean);
+      const isSplitter = (line) => /^\*{2,}$/.test(line);
+
+      // Group lines into sections separated by ** / **** / ********
+      const sections = [];
+      let currentSection = [];
+      cleanLines.forEach((line) => {
+        if (isSplitter(line)) {
+          if (currentSection.length > 0) sections.push(currentSection);
+          currentSection = [];
+          sections.push(["__SPLITTER__"]);
         } else {
-          row.className = "text-center text-parchment py-2";
-          row.textContent = line.trim();
+          currentSection.push(line);
         }
-        versesContainer.appendChild(row);
+      });
+      if (currentSection.length > 0) sections.push(currentSection);
+
+      sections.forEach((section) => {
+        if (section.length === 1 && section[0] === "__SPLITTER__") {
+          const divider = document.createElement("div");
+          divider.className = "w-60 h-px mx-auto my-6 bg-gold-light/35";
+          versesContainer.appendChild(divider);
+          return;
+        }
+
+        const hasOddLastLine = section.length % 2 === 1;
+        section.forEach((line, index) => {
+          const parts = line.split("|").map((s) => s.trim());
+          const isLastOddLine = hasOddLastLine && index === section.length - 1;
+          const row = document.createElement("div");
+
+          if (parts.length >= 2 && !isLastOddLine) {
+            row.className = "grid sm:grid-cols-2 gap-3 sm:gap-8 text-center py-2 border-b border-gold/5 last:border-0";
+            row.innerHTML = `
+              <span class="text-parchment sm:text-left">${escapeHtml(parts[0])}</span>
+              <span class="text-gold-light sm:text-right">${escapeHtml(parts[1])}</span>
+            `;
+          } else {
+            row.className = "text-center text-parchment py-2";
+            row.textContent = parts.length >= 2 ? `${parts[0]}   ${parts[1]}` : line;
+          }
+          versesContainer.appendChild(row);
+        });
       });
 
       document.getElementById("read-modal").classList.remove("hidden");
@@ -967,8 +995,7 @@
         const cleanLines = lines.map((l) => l.trim()).filter(Boolean);
         
         // Group lines into separate sections whenever a "****" splitter appears
-        const isSplitter = (line) => /^\*+$/.test(line); // matches ****, ********, etc.
-        const sections = [];
+        const isSplitter = (line) => /^\*{2,}$/.test(line); // matches **, ***, ********, etc.        const sections = [];
         let currentSection = [];
         
         cleanLines.forEach((line) => {
