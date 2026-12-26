@@ -884,26 +884,6 @@
         });
       });
 
-        const hasOddLastLine = section.length % 2 === 1;
-        section.forEach((line, index) => {
-          const parts = line.split("|").map((s) => s.trim());
-          const isLastOddLine = hasOddLastLine && index === section.length - 1;
-          const row = document.createElement("div");
-
-          if (parts.length >= 2 && !isLastOddLine) {
-            row.className = "grid sm:grid-cols-2 gap-3 sm:gap-8 text-center py-2 border-b border-gold/5 last:border-0";
-            row.innerHTML = `
-              <span class="text-parchment sm:text-left">${escapeHtml(parts[0])}</span>
-              <span class="text-gold-light sm:text-right">${escapeHtml(parts[1])}</span>
-            `;
-          } else {
-            row.className = "text-center text-parchment py-2";
-            row.textContent = parts.length >= 2 ? `${parts[0]}   ${parts[1]}` : line;
-          }
-          versesContainer.appendChild(row);
-        });
-      });
-
       document.getElementById("read-modal").classList.remove("hidden");
     }
 
@@ -1024,7 +1004,8 @@
         const cleanLines = lines.map((l) => l.trim()).filter(Boolean);
         
         // Group lines into separate sections whenever a "****" splitter appears
-        const isSplitter = (line) => /^\*{2,}$/.test(line); // matches **, ***, ********, etc.        const sections = [];
+        const isSplitter = (line) => /^\*{2,}$/.test(line); // matches **, ***, ********, etc.        
+        const sections = [];
         let currentSection = [];
         
         cleanLines.forEach((line) => {
@@ -1085,34 +1066,6 @@
               ctx.fillText(centeredText, width / 2, y);
             }
 
-            y += lineHeight;
-          });
-        });
-        
-          // Check if THIS section has an odd number of verses (e.g., 3 or 5)
-          const hasOddLastLine = section.length % 2 === 1;
-        
-          section.forEach((line, index) => {
-            const parts = line.split("|").map((s) => s.trim());
-            const isLastOddLine = hasOddLastLine && index === section.length - 1;
-        
-            if (parts.length >= 2 && !isLastOddLine) {
-              // Normal pair centered around the middle gap (flipped colors)
-              ctx.fillStyle = "#E3C98C";
-              ctx.textAlign = "right";
-              ctx.fillText(parts[1], width / 2 - 28, y);
-        
-              ctx.fillStyle = "#F4EFE6";
-              ctx.textAlign = "left";
-              ctx.fillText(parts[0], width / 2 + 28, y);
-            } else {
-              // Odd final verse of THIS section (or line with no "|") -> DEAD CENTER
-              const centeredText = parts.length >= 2 ? `${parts[0]}   ${parts[1]}` : line;
-              ctx.fillStyle = "#F4EFE6";
-              ctx.textAlign = "center";
-              ctx.fillText(centeredText, width / 2, y);
-            }
-        
             y += lineHeight;
           });
         });
