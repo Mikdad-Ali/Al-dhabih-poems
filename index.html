@@ -403,8 +403,8 @@
   <!-- Poem Reading Modal -->
   <div id="read-modal" class="hidden fixed inset-0 z-[55] bg-obsidian/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="relative w-full max-w-3xl ornate-card rounded-3xl p-6 sm:p-10 my-8 max-h-[90vh] overflow-y-auto">
-      <button onclick="window.closeModal('read-modal')" class="absolute top-4 left-4 w-9 h-9 rounded-full border border-gold/30 text-gold hover:bg-gold hover:text-obsidian transition text-lg">×</button>
-
+      <button onclick="window.closeModal('read-modal')" class="sticky top-0 float-left z-10 w-9 h-9 rounded-full bg-obsidian-card/90 backdrop-blur-sm border border-gold/30 text-gold hover:bg-gold hover:text-obsidian transition text-lg">×</button>
+      
       <div class="text-center mb-8">
         <span id="modal-poem-category" class="inline-block px-3.5 py-1 rounded-full bg-gold/15 border border-gold/30 text-gold text-xs font-semibold mb-3">
           قصيدة
@@ -847,6 +847,8 @@
       });
       if (currentSection.length > 0) sections.push(currentSection);
 
+      let singleSectionIndex = 0;
+
       sections.forEach((section) => {
         if (section.length === 1 && section[0] === "__SPLITTER__") {
           const divider = document.createElement("div");
@@ -854,6 +856,33 @@
           versesContainer.appendChild(divider);
           return;
         }
+
+        // Check if this ENTIRE section has only single-hemistich lines (no "|")
+        const isSingleHemistichSection = section.every((l) => !l.includes("|"));
+        const singleColorClass = isSingleHemistichSection && singleSectionIndex % 2 === 1
+          ? "text-gold-light"
+          : "text-parchment";
+        if (isSingleHemistichSection) singleSectionIndex++;
+
+        const hasOddLastLine = section.length % 2 === 1;
+        section.forEach((line, index) => {
+          const parts = line.split("|").map((s) => s.trim());
+          const isLastOddLine = hasOddLastLine && index === section.length - 1;
+          const row = document.createElement("div");
+
+          if (parts.length >= 2 && !isLastOddLine) {
+            row.className = "grid sm:grid-cols-2 gap-3 sm:gap-8 text-center py-2 border-b border-gold/5 last:border-0";
+            row.innerHTML = `
+              <span class="text-parchment sm:text-left">${escapeHtml(parts[0])}</span>
+              <span class="text-gold-light sm:text-right">${escapeHtml(parts[1])}</span>
+            `;
+          } else {
+            row.className = `text-center ${singleColorClass} py-2`;
+            row.textContent = parts.length >= 2 ? `${parts[0]}   ${parts[1]}` : line;
+          }
+          versesContainer.appendChild(row);
+        });
+      });
 
         const hasOddLastLine = section.length % 2 === 1;
         section.forEach((line, index) => {
@@ -1010,10 +1039,12 @@
         if (currentSection.length > 0) sections.push(currentSection);
         
         // Draw each section independently
+        let singleSectionIndex = 0;
+
         sections.forEach((section) => {
           // Handle the asterisk splitter line -> draw a centered gold divider
           if (section.length === 1 && section[0] === "__SPLITTER__") {
-            ctx.strokeStyle = "#E3C98C55"; // subtle translucent gold
+            ctx.strokeStyle = "#E3C98C55";
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(width / 2 - 120, y - 10);
@@ -1022,6 +1053,41 @@
             y += lineHeight * 0.8;
             return;
           }
+
+          // Check if this ENTIRE section has only single-hemistich lines (no "|")
+          const isSingleHemistichSection = section.every((l) => !l.includes("|"));
+          const singleColorHex = isSingleHemistichSection && singleSectionIndex % 2 === 1
+            ? "#E3C98C"
+            : "#F4EFE6";
+          if (isSingleHemistichSection) singleSectionIndex++;
+
+          // Check if THIS section has an odd number of verses (e.g., 3 or 5)
+          const hasOddLastLine = section.length % 2 === 1;
+
+          section.forEach((line, index) => {
+            const parts = line.split("|").map((s) => s.trim());
+            const isLastOddLine = hasOddLastLine && index === section.length - 1;
+
+            if (parts.length >= 2 && !isLastOddLine) {
+              // Normal pair centered around the middle gap (flipped colors)
+              ctx.fillStyle = "#E3C98C";
+              ctx.textAlign = "right";
+              ctx.fillText(parts[1], width / 2 - 28, y);
+
+              ctx.fillStyle = "#F4EFE6";
+              ctx.textAlign = "left";
+              ctx.fillText(parts[0], width / 2 + 28, y);
+            } else {
+              // Odd final verse OR single-hemistich section -> DEAD CENTER
+              const centeredText = parts.length >= 2 ? `${parts[0]}   ${parts[1]}` : line;
+              ctx.fillStyle = singleColorHex;
+              ctx.textAlign = "center";
+              ctx.fillText(centeredText, width / 2, y);
+            }
+
+            y += lineHeight;
+          });
+        });
         
           // Check if THIS section has an odd number of verses (e.g., 3 or 5)
           const hasOddLastLine = section.length % 2 === 1;
